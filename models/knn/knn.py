@@ -3,7 +3,6 @@ import os
 import numpy as np
 from collections import Counter
 from numpy.linalg import norm
-from tabulate import tabulate
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
 from performance_measures.knn import knn_metrics
@@ -34,11 +33,9 @@ class Initial_KNN:
         else:
             raise ValueError("Invalid Distance Metric.")
         
-    def fit(self, X_train, y_train, X_val, y_val):
+    def fit(self, X_train, y_train):
         self.X_train = X_train
         self.y_train = y_train
-        self.X_val = X_val
-        self.y_val = y_val
 
     def predict_sample(self, sample):
         distances = self.calculate_distance(self.X_train, sample)
@@ -48,8 +45,8 @@ class Initial_KNN:
 
         return most_common_label
     
-    def predict(self):
-        predictions = [self.predict_sample(sample) for sample in self.X_val]
+    def predict(self, X):
+        predictions = [self.predict_sample(sample) for sample in X]
         return np.array(predictions)
 
     def evaluate(self, X, y):
@@ -68,10 +65,10 @@ class Initial_KNN:
                 metrics.micro_average()[2]
             ]
         }
-        print(tabulate(results, headers='keys', tablefmt='pretty'))
+        return results
     
-class Best_KNN:
-    def _init_(self, k, distance_metric):
+class Optimized_KNN:
+    def __init__(self, k, distance_metric):
         self.k = k
         self.distance_metric = distance_metric
     
@@ -96,11 +93,9 @@ class Best_KNN:
         else:
             raise ValueError("Invalid Distance Metric.")
         
-    def fit(self, X_train, y_train, X_val, y_val):
+    def fit(self, X_train, y_train):
         self.X_train = X_train
         self.y_train = y_train
-        self.X_val = X_val
-        self.y_val = y_val
 
     def predict_sample(self, sample):
         distances = self.calculate_distances(self.X_train, sample)
@@ -110,8 +105,8 @@ class Best_KNN:
 
         return most_common_label
     
-    def predict(self):
-        predictions = [self.predict_sample(sample) for sample in self.X_val]
+    def predict(self, X):
+        predictions = [self.predict_sample(sample) for sample in X]
         return np.array(predictions)
     
     def evaluate(self, X, y):
@@ -130,9 +125,4 @@ class Best_KNN:
                 metrics.micro_average()[2]
             ]
         }
-        print(tabulate(results, headers='keys', tablefmt='pretty'))
-
-
-    
-
-
+        return results

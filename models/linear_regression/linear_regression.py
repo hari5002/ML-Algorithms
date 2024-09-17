@@ -2,7 +2,6 @@ import sys
 import os
 import numpy as np
 import matplotlib.pyplot as plt
-from tabulate import tabulate
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
 from performance_measures.reg import reg_metrics
@@ -39,6 +38,8 @@ class Regression:
 
             # if (epoch + 1) % 50 == 0 or epoch == 0:
             #     self.plot_iteration(X, y, y_pred, epoch)
+        # y_final = np.dot(X_poly, self.m)
+        # self.plot_iteration(X, y, y_final, epoch)
 
     def predict(self, X):
         X_poly = self.polynomial_features(X) 
@@ -55,7 +56,8 @@ class Regression:
                 metrics.Variance()
             ]
         }
-        print(tabulate(results, headers='keys', tablefmt='pretty'))
+        
+        return results
     
     def plot_iteration(self, X, y, y_pred, epoch):
         m = reg_metrics.Metrics(y, y_pred)
@@ -63,7 +65,7 @@ class Regression:
         std_dev = m.Std_Dev()
         variance = m.Variance()
 
-        fig, axs = plt.subplots(2, 2, figsize=(10, 10))
+        fig, axs = plt.subplots(2, 2, figsize=(12, 12))
         axs[0, 0].scatter(X, y, color='blue', label='Training Set')
         sorted_indices = np.argsort(X.flatten())
         X_sorted = X.flatten()[sorted_indices]
@@ -82,14 +84,14 @@ class Regression:
         axs[1, 0].axis('off') 
 
 
-        plt.tight_layout()
-        if not os.path.exists('fig'):
-            os.makedirs('fig')
-        plt.savefig(f'assignments/1/figures/iteration_{self.k}_{epoch + 1}.png')
+        dir_path = f'assignments/1/figures/degree_{self.k}'
+        if not os.path.exists(dir_path):
+            os.makedirs(dir_path)
+        
+        plt.savefig(f'{dir_path}/iteration_{epoch}.png', dpi=300)
         plt.close(fig)
     
     def save_parameters(self, filename):
         with open(filename, 'w') as f:
+            f.write(f'k: {self.k}\n')
             np.savetxt(f, self.m, fmt='%.6f')
-    
-
