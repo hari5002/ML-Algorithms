@@ -1,0 +1,9 @@
+Best Model Hyperparameters:
+Learning Rate - 0.1
+Epochs - 1000
+Activation Function - sigmoid
+Number of Hidden Layers - 2
+Neurons per Layer - [64, 32]
+Optimizer - batch_gd
+Batch Size - nan
+

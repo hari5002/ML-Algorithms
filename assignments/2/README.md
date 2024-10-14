@@ -1,4 +1,4 @@
-# Assignment 2 Report
+ # Assignment 2 Report
 
 ## 3 K-Means Clustering
 ### 3.1 

@@ -1,0 +1,10 @@
+Best Model Hyperparameters:
+Learning Rate - 0.01
+Epochs - 1000
+Activation Function - relu
+Number of Hidden Layers - 2
+Neurons per Layer - [128, 64]
+Optimizer - sgd
+Batch Size - None
+
+

@@ -100,7 +100,7 @@ class Optimized_KNN:
     def predict_sample(self, sample):
         distances = self.calculate_distances(self.X_train, sample)
         k_indices = np.argpartition(distances, self.k)[:self.k]
-        k_nearest_labels = self.y_train[k_indices]
+        k_nearest_labels = self.y_train[k_indices].flatten()
         most_common_label = Counter(k_nearest_labels).most_common(1)[0][0]
 
         return most_common_label
@@ -110,7 +110,7 @@ class Optimized_KNN:
         return np.array(predictions)
     
     def evaluate(self, X, y):
-        predictions = self.predict(X)
+        predictions = self.predict(X).reshape(-1, 1)
         metrics = knn_metrics.Metrics(y, predictions)
         results = {
             'Metric': ['Accuracy', 'Macro Precision', 'Macro Recall', 'Macro F1 Score', 
