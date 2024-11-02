@@ -13,7 +13,7 @@ class PCA:
         X_mean_centered = X - self.mean
 
         cov_matrix = np.cov(X_mean_centered.T) 
-        eigenvalues, eigenvectors = np.linalg.eigh(cov_matrix)
+        eigenvalues, eigenvectors = np.linalg.eigh(cov_matrix)`
 
         sorted_indices = np.argsort(eigenvalues)[::-1]
         sorted_eigenvalues = eigenvalues[sorted_indices]

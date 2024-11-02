@@ -9,8 +9,9 @@
 ![img](./figures/2.1.2_1.png)
 
 - Distribution of Labels in the data
-- ![img](./figures/2.1.2_2.png)
-- ![img](./figures/2.1.2_3.png)
+
+ ![img](./figures/2.1.2_2.png)
+ ![img](./figures/2.1.2_3.png)
 
 ### 2.2 Model Building
 - Implemented methods for forward propagation, backpropagation, training,
@@ -157,7 +158,7 @@ sweep_config = {
 - [W&B link for MLP Regression](https://wandb.ai/hari-chandana-international-institute-of-information-tec/3.3-Hyperparameter%20Tuning?nw=nwuserharichandana7)
 
 - Best Hyperparameters obtained are:
-![Best](./figures/best_params_r.png)
+[Best](./figures/best_params_r.png)
 
 ### 3.4 Evaluating Model
 ![Best](./figures/best_test_r.png)
