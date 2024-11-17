@@ -23,8 +23,8 @@ class AutoEncoder:
             log_scores=False
         )
 
-    def fit(self, X):
-        self.autoencoder.fit(X_train=X, y_train=X, X_val=None, y_val=None)
+    def fit(self, X_train, X_val=None):
+        self.autoencoder.fit(X_train=X_train, y_train=X_train, X_val=X_val, y_val=X_val)
 
     def get_latent(self, X):
         _, A, _= self.autoencoder.forward_propagation(X)
@@ -39,5 +39,4 @@ class AutoEncoder:
         reconstructed_input = self.reconstruct(X)
         error = np.mean((X - reconstructed_input) ** 2)
         return error
-    
     

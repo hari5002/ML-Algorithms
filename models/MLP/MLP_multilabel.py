@@ -9,7 +9,7 @@ class MLPMultiLabel:
         self.num_hidden_layers = num_hidden_layers
         self.neurons_per_layer = neurons_per_layer
         if len(neurons_per_layer) != num_hidden_layers:
-            raise ValueError(f"Expected {num_hidden_layers} hidden layers, but got {len(neurons_per_layer)} elements in neurons_per_layer.")
+            raise ValueError(f"Configuration Error: Expected {num_hidden_layers} Hidden Layers, but got {len(neurons_per_layer)} hidden layers")
         self.output_layer_size = output_layer_size
         self.optimizer = optimizer
         self.early_stopping = early_stopping
@@ -116,12 +116,6 @@ class MLPMultiLabel:
 
             return d_weights, d_biases
         
-        elif self.loss == 'BCE2':
-            d_weights[0] = (1 / num_samples) * np.dot(A[0].T, (A[-1] - y))
-            d_biases[0] = (1 / num_samples) * np.sum(A[-1] - y)
-
-            return d_weights, d_biases
-        
         elif self.loss == 'BCE':
             delta = A[-1] - y
             for i in reversed(range(len(self.weights))):
@@ -134,7 +128,6 @@ class MLPMultiLabel:
 
             return d_weights, d_biases
 
-    
     def update_weights(self, d_weights, d_biases):
         for i in range(len(self.weights)):
             self.weights[i] -= self.learning_rate * d_weights[i]
@@ -202,7 +195,7 @@ class MLPMultiLabel:
                     else:
                         no_epoch_no_change += 1
                         if no_epoch_no_change >= patience:
-                            print(f"Early stopping at epoch {epoch + 1}. No improvement in Validation loss")
+                            print(f"Early stopping at epoch {epoch + 1}... No improvement in Validation loss")
                             break
         
     def predict(self, X, threshold=0.5):
@@ -213,10 +206,6 @@ class MLPMultiLabel:
         yHat, _ , _ = self.forward_propagation(X)
         return -np.mean(np.sum(y * np.log(yHat + 1e-12) + (1 - y) * np.log(1 - yHat + 1e-12), axis=1))
     
-    def BCE2(self, X, y):
-        yHat, _ , _ = self.forward_propagation(X)
-        return -np.mean(y * np.log(yHat) + (1 - y) * np.log(1 - yHat))
-    
     def MSE(self, X, y):
         yHat, _ , _ = self.forward_propagation(X)
         return 0.5 * (np.mean((yHat - y) ** 2))
@@ -226,8 +215,6 @@ class MLPMultiLabel:
             return self.MSE(X, y)
         elif self.loss == 'BCE':
             return self.BCE(X, y)
-        elif self.loss == 'BCE2':
-            return self.BCE2(X, y)
         
     def compute_numerical_gradient(self, X, y, epsilon = 1e-5):
         numerical_d_weights = []

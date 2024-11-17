@@ -116,7 +116,7 @@ def plot_effect_of_batch_size(X_train, y_train, best_params, batch_sizes, filena
 def plot_loss_vs_epochs(model, X_train, y_train, filename):
     model.fit(X_train, y_train)
     plt.figure(figsize=(8, 5))
-    plt.plot(model.train_loss_history, label='Training Loss')
+    plt.plot(model.train_loss_history, label='Train Loss')
 
     plt.title(f"Loss vs. Epochs ({model.loss} loss)")
     plt.xlabel('Epochs')
@@ -147,13 +147,11 @@ import numpy as np
 
 def analyze_mse_loss(model, X_test, y_test):
     predictions, _, _ = model.forward_propagation(X_test)
+    print(predictions)
     
     mse_per_datapoint = (predictions - y_test) ** 2
     
     return mse_per_datapoint
-
-
-
 
 def split_data(df, target_col_prefix, train_ratio=0.8, val_ratio=0.1):
     df_shuffled = df.sample(frac=1, random_state=42).reset_index(drop=True)
@@ -288,6 +286,7 @@ wineqt_df = pd.read_csv('data/external/WineQT.csv').drop(columns=['Id']).dropna(
 # plt.xticks(rotation=0)
 # plt.savefig('assignments/3/figures/2.1.2_3.png')
 
+# # 2.1.3
 quality_ohe_df = pd.get_dummies(wineqt_df['quality'], prefix='quality').astype(int)
 wineqt_quality_ohe_df = pd.concat([wineqt_df.drop(columns=['quality']), quality_ohe_df], axis=1)
 
@@ -297,9 +296,8 @@ X_train_scaled_wqt, X_val_scaled_wqt, X_test_scaled_wqt = normalize_data(X_train
 X_train_std_wqt, X_val_std_wqt, X_test_std_wqt = standardize_data(X_train_wqt, X_val_wqt, X_test_wqt)
 
 # Example usage
-# mlp_c = MLP(learning_rate=0.01, epochs=1000, activation_function='sigmoid', input_layer_size=X_train_std_wqt.shape[1], num_hidden_layers=2, neurons_per_layer=[64, 32], output_layer_size=6, optimizer='sgd', problem='classification', early_stopping=True, log_scores=False)
-# mlp_c.fit(X_train_std_wqt, y_train_wqt, X_val_std_wqt, y_val_wqt)
-
+# mlp_c = MLP(learning_rate=0.01, epochs=1000, activation_function='sigmoid', input_layer_size=X_train_std_wqt.shape[1], num_hidden_layers=2, neurons_per_layer=[64, 32], output_layer_size=6, optimizer='sgd', problem='classification', early_stopping=False, log_scores=False)
+# mlp_c.fit(X_train=X_train_std_wqt, y_train=y_train_wqt, X_val=X_val_std_wqt, y_val=y_val_wqt)
 # y_train_pred = mlp_c.predict(X_train_std_wqt)
 # y_val_pred = mlp_c.predict(X_val_std_wqt)
 
@@ -312,7 +310,7 @@ X_train_std_wqt, X_val_std_wqt, X_test_std_wqt = standardize_data(X_train_wqt, X
 # print(f"Train Loss: {train_loss}")
 # print("Train Set Metrics:")
 # print_metrics(train_metrics)
-# print(f"Validation Loss: {val_loss}")
+# print(f"Val Loss: {val_loss}")
 # print("Val Set Metrics:")
 # print_metrics(val_metrics)
 
@@ -347,62 +345,62 @@ activation_functions = ['sigmoid', 'tanh', 'relu', 'linear']
 learning_rates = [0.001, 0.01, 0.1, 0.5, 1]
 # batch_sizes = [32, 64, 128, 256]
 
-plot_effect_of_non_linearity(X_train_std_wqt, y_train_wqt, best_classifier_model, activation_functions, 'assignments/3/figures/2.5.1.png')
+# plot_effect_of_non_linearity(X_train_std_wqt, y_train_wqt, best_classifier_model, activation_functions, 'assignments/3/figures/2.5.1.png')
 # plot_effect_of_learning_rate(X_train_std_wqt, y_train_wqt, best_classifier_model, learning_rates, 'assignments/3/figures/2.5.2.png')
 # plot_effect_of_batch_size(X_train_std_wqt, y_train_wqt, best_classifier_model, batch_sizes, 'assignments/3/figures/2.5.3.png')
 
-# adv_df = pd.read_csv('data/external/advertisement.csv').drop(columns=['city'])
-# adv_df['married'] = adv_df['married'].astype(int)
-# numerical_features = ['age', 'income', 'married', 'children', 'purchase_amount']
-# categorical_features = ['gender', 'education', 'occupation', 'most bought item']
-# labels_ohe_df = adv_df['labels'].str.get_dummies(sep=' ').add_prefix('labels_')
-# categorical_ohe_df = pd.get_dummies(adv_df[categorical_features])
+adv_df = pd.read_csv('data/external/advertisement.csv').drop(columns=['city'])
+adv_df['married'] = adv_df['married'].astype(int)
+numerical_features = ['age', 'income', 'married', 'children', 'purchase_amount']
+categorical_features = ['gender', 'education', 'occupation', 'most bought item']
+labels_ohe_df = adv_df['labels'].str.get_dummies(sep=' ').add_prefix('labels_')
+categorical_ohe_df = pd.get_dummies(adv_df[categorical_features])
 
-# final_adv_df = pd.concat([adv_df[numerical_features], categorical_ohe_df, labels_ohe_df], axis=1)
+final_adv_df = pd.concat([adv_df[numerical_features], categorical_ohe_df, labels_ohe_df], axis=1)
 
-# X_train_adv, y_train_adv, X_val_adv, y_val_adv, X_test_adv, y_test_adv = split_data(df=final_adv_df, target_col_prefix='labels_')
+X_train_adv, y_train_adv, X_val_adv, y_val_adv, X_test_adv, y_test_adv = split_data(df=final_adv_df, target_col_prefix='labels_')
 
-# X_train_scaled_adv, X_val_scaled_adv, X_test_scaled_adv = normalize_data(X_train_adv, X_val_adv, X_test_adv)
-# X_train_std_adv, X_val_std_adv, X_test_std_adv = standardize_data(X_train_adv, X_val_adv, X_test_adv)
+X_train_scaled_adv, X_val_scaled_adv, X_test_scaled_adv = normalize_data(X_train_adv, X_val_adv, X_test_adv)
+X_train_std_adv, X_val_std_adv, X_test_std_adv = standardize_data(X_train_adv, X_val_adv, X_test_adv)
 
-# mlp_mc_best = MLPMultiLabel(
-#     learning_rate=best_classifier_model['Learning Rate'],
-#     epochs=best_classifier_model['Epochs'],
-#     activation_function=best_classifier_model['Activation function'],
-#     input_layer_size=X_train_scaled_adv.shape[1],
-#     num_hidden_layers=best_classifier_model['Number of hidden layers'], 
-#     neurons_per_layer=ast.literal_eval(best_classifier_model['Neurons per layer']),
-#     output_layer_size=8,
-#     optimizer=best_classifier_model['Optimizer'],
-#     batch_size=best_classifier_model['Batch Size'],
-#     early_stopping=False,
-#     loss='BCE'
-# )
+mlp_mc_best = MLPMultiLabel(
+    learning_rate=best_classifier_model['Learning Rate'],
+    epochs=best_classifier_model['Epochs'],
+    activation_function=best_classifier_model['Activation function'],
+    input_layer_size=X_train_scaled_adv.shape[1],
+    num_hidden_layers=best_classifier_model['Number of hidden layers'], 
+    neurons_per_layer=ast.literal_eval(best_classifier_model['Neurons per layer']),
+    output_layer_size=8,
+    optimizer=best_classifier_model['Optimizer'],
+    batch_size=best_classifier_model['Batch Size'],
+    early_stopping=False,
+    loss='BCE'
+)
 # mlp_mc_best.fit(X_train_scaled_adv, y_train_adv, X_val_scaled_adv, y_val_adv)
 
-# y_train_pred_adv = mlp_mc_best.predict(X_train_scaled_adv)
-# y_val_pred_adv = mlp_mc_best.predict(X_val_scaled_adv)
-# y_test_pred_adv = mlp_mc_best.predict(X_test_scaled_adv)
+y_train_pred_adv = mlp_mc_best.predict(X_train_scaled_adv)
+y_val_pred_adv = mlp_mc_best.predict(X_val_scaled_adv)
+y_test_pred_adv = mlp_mc_best.predict(X_test_scaled_adv)
 
-# train_loss = mlp_mc_best.getLoss(X_train_scaled_adv, y_train_adv)
-# val_loss = mlp_mc_best.getLoss(X_val_scaled_adv, y_val_adv)
-# test_loss = mlp_mc_best.getLoss(X_test_scaled_adv, y_test_adv)
+train_loss = mlp_mc_best.getLoss(X_train_scaled_adv, y_train_adv)
+val_loss = mlp_mc_best.getLoss(X_val_scaled_adv, y_val_adv)
+test_loss = mlp_mc_best.getLoss(X_test_scaled_adv, y_test_adv)
 
-# train_metrics = evaluate_multi_label_metrics(y_train_adv, y_train_pred_adv)
-# val_metrics = evaluate_multi_label_metrics(y_val_adv, y_val_pred_adv)
-# test_metrics = evaluate_multi_label_metrics(y_test_adv, y_test_pred_adv)
+train_metrics = evaluate_multi_label_metrics(y_train_adv, y_train_pred_adv)
+val_metrics = evaluate_multi_label_metrics(y_val_adv, y_val_pred_adv)
+test_metrics = evaluate_multi_label_metrics(y_test_adv, y_test_pred_adv)
 
-# print(f"Train Loss: {train_loss}")
-# print("Train Set Metrics:")
-# print_metrics(train_metrics)
+print(f"Train Loss: {train_loss}")
+print("Train Set Metrics:")
+print_metrics(train_metrics)
 
-# print(f"Val Loss: {val_loss}")
-# print("Val Set Metrics:")
-# print_metrics(val_metrics)
+print(f"Val Loss: {val_loss}")
+print("Val Set Metrics:")
+print_metrics(val_metrics)
 
-# print(f"Test Loss: {test_loss}")
-# print("Test Set Metrics:")
-# print_metrics(test_metrics)
+print(f"Test Loss: {test_loss}")
+print("Test Set Metrics:")
+print_metrics(test_metrics)
 
 # labels_list = labels_ohe_df.columns.tolist()
 # labels_list = [label.replace('labels_', '') for label in labels_list]
@@ -415,7 +413,7 @@ plot_effect_of_non_linearity(X_train_std_wqt, y_train_wqt, best_classifier_model
 
 # plot_multilabel_confusion_matrices(y_test_adv, y_test_pred_adv, labels_list)
 
-# hd_df = pd.read_csv('data/external/HousingData.csv').dropna()
+hd_df = pd.read_csv('data/external/HousingData.csv').dropna()
 
 # stats_hd = hd_df.describe().T[['mean', 'std', 'min', 'max']]
 # stats_hd.columns = ['Mean', 'Standard Deviation', 'Minimum Value', 'Maximum Value']
@@ -440,20 +438,20 @@ plot_effect_of_non_linearity(X_train_std_wqt, y_train_wqt, best_classifier_model
 # plt.title('Heatmap of Correlation Matrix')
 # plt.savefig('assignments/3/figures/3.1.2_2.png')
 
-# X_train_hd, y_train_hd, X_val_hd, y_val_hd, X_test_hd, y_test_hd = split_data(df=hd_df, target_col_prefix='MEDV')
+X_train_hd, y_train_hd, X_val_hd, y_val_hd, X_test_hd, y_test_hd = split_data(df=hd_df, target_col_prefix='MEDV')
 
-# X_train_scaled_hd, X_val_scaled_hd, X_test_scaled_hd = normalize_data(X_train_hd, X_val_hd, X_test_hd)
-# X_train_std_hd, X_val_std_hd, X_test_std_hd = standardize_data(X_train_hd, X_val_hd, X_test_hd)
+X_train_scaled_hd, X_val_scaled_hd, X_test_scaled_hd = normalize_data(X_train_hd, X_val_hd, X_test_hd)
+X_train_std_hd, X_val_std_hd, X_test_std_hd = standardize_data(X_train_hd, X_val_hd, X_test_hd)
 
 # Example usage
-# mlp_r = MLP(learning_rate=0.01, epochs=1000, activation_function='sigmoid', input_layer_size=X_train_scaled_hd.shape[1], num_hidden_layers=2, neurons_per_layer=[64, 32], output_layer_size=1, optimizer='sgd', problem='regression', early_stopping=False, log_scores=False)
+# mlp_r = MLP(learning_rate=0.1, epochs=1000, activation_function='sigmoid', input_layer_size=X_train_scaled_hd.shape[1], num_hidden_layers=2, neurons_per_layer=[64, 32], output_layer_size=1, optimizer='batch_gd', problem='regression', early_stopping=False, log_scores=False)
 # mlp_r.fit(X_train_scaled_hd, y_train_hd, X_val_scaled_hd, y_val_hd)
 
-# train_loss = mlp_r.MSE(X_train_scaled_hd, y_train_hd)
-# val_loss = mlp_r.MSE(X_val_scaled_hd, y_val_hd)
+# train_loss = mlp_r.getLoss(X_train_scaled_hd, y_train_hd)
+# val_loss = mlp_r.getLoss(X_val_scaled_hd, y_val_hd)
 
 # print(f"Train MSE Loss: {train_loss}")
-# print(f"Validation MSE Loss: {val_loss}")
+# print(f"Val MSE Loss: {val_loss}")
 
 # mlp_r.gradient_checking(X_train_scaled_hd, y_train_hd)
 
@@ -483,55 +481,65 @@ plot_effect_of_non_linearity(X_train_std_wqt, y_train_wqt, best_classifier_model
 # print("Test Set Metrics:")
 # print_metrics(test_metrics)
 
-# diabetes_df = pd.read_csv('data/external/diabetes.csv').dropna()
+diabetes_df = pd.read_csv('data/external/diabetes.csv').dropna()
 
-# X_train_d, y_train_d, X_val_d, y_val_d, X_test_d, y_test_d = split_data(df=diabetes_df, target_col_prefix='Outcome')
+X_train_d, y_train_d, X_val_d, y_val_d, X_test_d, y_test_d = split_data(df=diabetes_df, target_col_prefix='Outcome')
 
-# X_train_scaled_d, X_val_scaled_d, X_test_scaled_d = normalize_data(X_train_d, X_val_d, X_test_d)
-# X_train_std_d, X_val_std_d, X_test_std_d = standardize_data(X_train_d, X_val_d, X_test_d)
+X_train_scaled_d, X_val_scaled_d, X_test_scaled_d = normalize_data(X_train_d, X_val_d, X_test_d)
+X_train_std_d, X_val_std_d, X_test_std_d = standardize_data(X_train_d, X_val_d, X_test_d)
 
-# mlp_bce = MLPMultiLabel(learning_rate=0.01, epochs=1000, activation_function='sigmoid', input_layer_size=X_train_std_d.shape[1], num_hidden_layers=0, neurons_per_layer=[], output_layer_size=1, optimizer='batch_gd', early_stopping=False, loss='BCE2')
+# mlp_bce = MLPMultiLabel(learning_rate=0.01, epochs=1000, activation_function='sigmoid', input_layer_size=X_train_std_d.shape[1], num_hidden_layers=0, neurons_per_layer=[], output_layer_size=1, optimizer='batch_gd', early_stopping=False, loss='BCE')
 # mlp_mse = MLPMultiLabel(learning_rate=0.01, epochs=1000, activation_function='sigmoid', input_layer_size=X_train_std_d.shape[1], num_hidden_layers=0, neurons_per_layer=[], output_layer_size=1, optimizer='batch_gd', early_stopping=False, loss='MSE')
 
 # plot_loss_vs_epochs(mlp_bce, X_train_std_d, y_train_d, 'assignments/3/figures/3.5_BCE.png')
 # plot_loss_vs_epochs(mlp_mse, X_train_std_d, y_train_d, 'assignments/3/figures/3.5_MSE.png')
 
-# mse_per_datapoint = analyze_mse_loss(mlp_mse, X_test_d, y_test_d)
+# mlp_bce.fit(X_train_std_d, y_train_d)
+# mlp_mse.fit(X_train_std_d, y_train_d)
+
+# y_val_pred_bce = mlp_bce.predict(X_val_std_d)
+# y_val_pred_mse = mlp_mse.predict(X_val_std_d)
+
+# bce_acc = accuracy_score(y_val_d, y_val_pred_bce)
+# mse_acc = accuracy_score(y_val_d, y_val_pred_mse)
+# print(f"BCE Accuracy: {bce_acc}, MSE Accuracy: {mse_acc}")
+
+# mse_per_datapoint = analyze_mse_loss(mlp_mse, X_test_std_d, y_test_d)
 # print(f"MSE for each test datapoint:")
 # print(mse_per_datapoint)
 
-# spotify_df = pd.read_csv('data/interim/cleaned_spotify.csv')
+spotify_df = pd.read_csv('data/interim/cleaned_spotify.csv')
 
-# X_df_s = spotify_df.drop(columns=['track_genre']).to_numpy()
-# y_df_s = spotify_df['track_genre'].to_numpy()
+X_df_s = spotify_df.drop(columns=['track_genre']).to_numpy()
+y_df_s = spotify_df['track_genre'].to_numpy()
 
-# autoencoder = AutoEncoder(
-#     learning_rate=0.01,
-#     epochs=1000,
-#     activation_function='sigmoid',  
-#     input_layer_size=X_df_s.shape[1],          
-#     num_hidden_layers=1,          
-#     neurons_per_layer=[60],   
-#     latent_layer_size=3,          
-#     optimizer='batch_gd',          
-#     early_stopping=False,
-#     batch_size=32
-# )
+autoencoder = AutoEncoder(
+    learning_rate=0.01,
+    epochs=1000,
+    activation_function='sigmoid',  
+    input_layer_size=X_df_s.shape[1],          
+    num_hidden_layers=2,          
+    neurons_per_layer=[64, 32],   
+    latent_layer_size=3,          
+    optimizer='batch_gd',          
+    early_stopping=False,
+    batch_size=None
+)
 
 # autoencoder.fit(X_df_s)
 # X_spotify_latent = autoencoder.get_latent(X_df_s)
 # print(X_spotify_latent.shape)
 # error = autoencoder.reconstruction_error(X_df_s)
-# print(f"Reconstruction Error of Spotify dataset after Encoding: {error}")
+# print(f"Reconstruction Error of Spotify Dataset: {error}")
 
 # latent_spotify_df = pd.DataFrame(X_spotify_latent, columns=['L1', 'L2', 'L3'])
 # latent_spotify_df['track_genre'] = y_df_s
 
 # latent_spotify_df.to_csv('data/interim/latent_spotify_data.csv', index=False)
 
-# spotify_l_df_read = pd.read_csv('data/interim/latent_spotify_data.csv')
+spotify_l_df_read = pd.read_csv('data/interim/latent_spotify_data.csv')
 
-# X_train_s, y_train_s, X_val_s, y_val_s, X_test_s, y_test_s = split_data(df=spotify_l_df_read, target_col_prefix='track_genre')
+X_train_s, y_train_s, X_val_s, y_val_s, X_test_s, y_test_s = split_data(df=spotify_l_df_read, target_col_prefix='track_genre')
 
 # best_k = 23                          # From Assignment 1
 # best_distance_metric = 'manhattan'   # From Assignment 1
@@ -543,13 +551,13 @@ plot_effect_of_non_linearity(X_train_std_wqt, y_train_wqt, best_classifier_model
 # print("Performance Measures of Reduced Val Dataset:")
 # print_performance_measures(val_measures)
 
-# genre_ohe_df = pd.get_dummies(spotify_l_df_read['track_genre'], prefix='track_genre').astype(int)
+genre_ohe_df = pd.get_dummies(spotify_df['track_genre'], prefix='track_genre').astype(int)
 
-# spotify_ohe_df = pd.concat([spotify_l_df_read.drop(columns=['track_genre']), genre_ohe_df], axis=1)
+spotify_ohe_df = pd.concat([spotify_df.drop(columns=['track_genre']), genre_ohe_df], axis=1)
 
-# X_train_sl, y_train_sl, X_val_sl, y_val_sl, X_test_sl, y_test_sl = split_data(df=spotify_ohe_df, target_col_prefix='track_genre')
+# X_train_sl, y_train_sl, X_val_sl, y_val_sl, X_test_sl, y_test_sl = split_data(df=spotify_ohe_df, target_col_prefix='track_genre_')
 
-# mlp_s = MLP(learning_rate=0.01, epochs=1000, activation_function='sigmoid', input_layer_size=X_train_sl.shape[1], num_hidden_layers=2, neurons_per_layer=[64, 32], output_layer_size=113, optimizer='batch_gd', problem='classification', early_stopping=False, log_scores=False)
+# mlp_s = MLP(learning_rate=0.01, epochs=1000, activation_function='relu', input_layer_size=X_train_sl.shape[1], num_hidden_layers=2, neurons_per_layer=[128, 64], output_layer_size=y_train_sl.shape[1], optimizer='batch_gd', problem='classification', early_stopping=False, log_scores=False)
 # mlp_s.fit(X_train_sl, y_train_sl, X_val_sl, y_val_sl)
 
 # y_train_pred = mlp_s.predict(X_train_sl)
@@ -558,39 +566,7 @@ plot_effect_of_non_linearity(X_train_std_wqt, y_train_wqt, best_classifier_model
 # train_metrics = evaluate_classification_metrics(np.argmax(y_train_sl, axis=1), y_train_pred)
 # val_metrics = evaluate_classification_metrics(np.argmax(y_val_sl, axis=1), y_val_pred)
 
-# train_metrics_h = knn_metrics.Metrics(np.argmax(y_train_sl, axis=1), y_train_pred)
-# val_metrics_h = knn_metrics.Metrics(np.argmax(y_val_sl, axis=1), y_val_pred)
-
+# print("Train Set Metrics:")
 # print_metrics(train_metrics)
+# print("Val Set Metrics:")
 # print_metrics(val_metrics)
-
-# train_results = {
-#     'Metric': ['Accuracy', 'Macro Precision', 'Macro Recall', 'Macro F1 Score', 
-#                 'Micro Precision', 'Micro Recall', 'Micro F1 Score'],
-#     'Score': [
-#         train_metrics_h.accuracy(),
-#         train_metrics_h.macro_average()[0],
-#         train_metrics_h.macro_average()[1],
-#         train_metrics_h.macro_average()[2],
-#         train_metrics_h.micro_average()[0],
-#         train_metrics_h.micro_average()[1],
-#         train_metrics_h.micro_average()[2]
-#     ]
-# }
-
-# val_results = {
-#     'Metric': ['Accuracy', 'Macro Precision', 'Macro Recall', 'Macro F1 Score', 
-#                 'Micro Precision', 'Micro Recall', 'Micro F1 Score'],
-#     'Score': [
-#         val_metrics_h.accuracy(),
-#         val_metrics_h.macro_average()[0],
-#         val_metrics_h.macro_average()[1],
-#         val_metrics_h.macro_average()[2],
-#         val_metrics_h.micro_average()[0],
-#         val_metrics_h.micro_average()[1],
-#         val_metrics_h.micro_average()[2]
-#     ]
-# }
-
-# print_performance_measures(train_results)
-# print_performance_measures(val_results)

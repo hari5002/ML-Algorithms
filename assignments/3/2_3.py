@@ -69,7 +69,7 @@ def train(config=None):
             early_stopping=False,
             log_scores=True
         )
-        print(f"Started Training... Learning rate: {model.learning_rate}, Epochs: {model.epochs}, Activation function: {model.activation_function}, Neurons per layer: {model.neurons_per_layer}, Optimizer: {model.optimizer}, Batch Size: {model.batch_size}")
+        print(f"Started Training... Learning rate: {model.learning_rate}, Epochs: {model.epochs}, Activation function: {model.activation_function}, Neurons per Layer: {model.neurons_per_layer}, Optimizer: {model.optimizer}, Batch Size: {model.batch_size}")
 
         model.fit(X_train_std_wqt, y_train_wqt, X_val_std_wqt, y_val_wqt)
 
@@ -86,11 +86,11 @@ def train(config=None):
         val_metrics = evaluate_classification_metrics(y_val_true, y_val_pred)
 
         wandb.log({
-                    "train_loss": train_loss,
-                    "train_accuracy": train_metrics['Accuracy'],
-                    "val_loss": val_loss,
-                    "val_accuracy": val_metrics['Accuracy']
-                })
+            "train_loss": train_loss,
+            "train_accuracy": train_metrics['Accuracy'],
+            "val_loss": val_loss,
+            "val_accuracy": val_metrics['Accuracy']
+        })
         
         results.append({
             "Learning Rate": model.learning_rate,

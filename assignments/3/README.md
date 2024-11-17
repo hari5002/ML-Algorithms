@@ -19,6 +19,8 @@ early stopping, as well as methods for fitting and predicting data.
 
 - Unit tests for gradient checking is also done.
 
+![img](./figures/2.2.png)
+
 ### 2.3 Model Training & Hyperparameter Tuning using W & B
 Hyperparameter Tuning was done on these parameters:
 ```python
@@ -55,6 +57,7 @@ sweep_config = {
 - [W&B link for MLP Classification](https://wandb.ai/hari-chandana-international-institute-of-information-tec/2.3-Hyperparameter%20Tuning?nw=nwuserharichandana)
 
 - Best Hyperparameters obtained are:
+
 ![Best](./figures/best_params_c.png)
 
 ### 2.4 Evaluating Single-label Classification Model
@@ -158,7 +161,8 @@ sweep_config = {
 - [W&B link for MLP Regression](https://wandb.ai/hari-chandana-international-institute-of-information-tec/3.3-Hyperparameter%20Tuning?nw=nwuserharichandana7)
 
 - Best Hyperparameters obtained are:
-[Best](./figures/best_params_r.png)
+
+![Best](./figures/best_params_r.png)
 
 ### 3.4 Evaluating Model
 ![Best](./figures/best_test_r.png)
@@ -182,7 +186,7 @@ For certain regions in the feature space, the model, generalizes well, while for
 
 ## 4 Auto Encoders
 
-### 4.1 
+### 4.1 AutoEncoder implementation from scratch
 
 Implemented autoencoder implementation from scratch and it has 
 3 methods

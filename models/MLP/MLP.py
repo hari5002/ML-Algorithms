@@ -11,20 +11,20 @@ class MLP:
         self.num_hidden_layers = num_hidden_layers
         self.neurons_per_layer = neurons_per_layer
         if len(neurons_per_layer) != num_hidden_layers:
-            raise ValueError(f"Expected {num_hidden_layers} hidden layers, but got {len(neurons_per_layer)} elements in neurons_per_layer.")
+            raise ValueError(f"Configuration Error: Expected {num_hidden_layers} Hidden Layers, but got {len(neurons_per_layer)} hidden layers")
         self.output_layer_size = output_layer_size
         self.optimizer = optimizer
         self.early_stopping = early_stopping
         if self.optimizer == 'mini_batch_gd':
             if batch_size is None:
-                raise ValueError("Batch size must be specified for Mini-Batch Gradient Descent.")
+                raise ValueError("Batch Size must be specified for Mini-Batch Gradient Descent.")
             self.batch_size = batch_size
         else:
             self.batch_size = None
-        self.weights = self.initalize_weights()
-        self.biases = self.initalize_biases()
         self.log_scores = log_scores
         self.problem = problem
+        self.weights = self.initalize_weights()
+        self.biases = self.initalize_biases()
 
     def initalize_weights(self):
         weights = []
@@ -218,7 +218,7 @@ class MLP:
                             "val_MSE": val_loss,
                         })
 
-                if (epoch + 1) % 100 == 0 or epoch == 0:
+                if (epoch + 1) % 100 == 0:
                     print(f"Epoch {epoch + 1}/{self.epochs}, Train Loss: {train_loss}, Val Loss: {val_loss}")
 
                 if self.early_stopping:
@@ -228,7 +228,7 @@ class MLP:
                     else:
                         no_epoch_no_change += 1
                         if no_epoch_no_change >= patience:
-                            print(f"Early stopping at epoch {epoch + 1}... No improvement in Validation loss")
+                            print(f"Early stopping at epoch {epoch + 1}... No improvement in Validation Loss")
                             break
         
     def predict(self, X):
@@ -241,10 +241,6 @@ class MLP:
     def CCE(self, X, y):
         yHat, _ , _ = self.forward_propagation(X)
         return -np.mean(np.sum(y * np.log(yHat + 1e-12), axis=1))
-    
-    def BCE(self, X, y):
-        yHat, _ , _ = self.forward_propagation(X)
-        return -np.mean(np.sum(y * np.log(yHat + 1e-12) + (1 - y) * np.log(1 - yHat + 1e-12), axis=1))
     
     def MSE(self, X, y):
         yHat, _ , _ = self.forward_propagation(X)
@@ -309,14 +305,14 @@ class MLP:
         for i in range(len(self.weights)):
             relative_diff_weights = np.linalg.norm(d_weights[i] - num_d_weights[i]) / (np.linalg.norm(d_weights[i]) + np.linalg.norm(num_d_weights[i]))
             if relative_diff_weights > 1e-7:
-                print(f"Gradient Check passed for weights at layer {i + 1}, Difference - {relative_diff_weights}")
+                print(f"Gradient Check failed for Weights at Layer {i + 1}, Difference - {relative_diff_weights}")
             else:
-                print(f"Gradient Check passed for weights at layer {i + 1}, Difference - {relative_diff_weights}")
+                print(f"Gradient Check passed for Weights at Layer {i + 1}, Difference - {relative_diff_weights}")
 
             relative_diff_biases = np.linalg.norm(d_biases[i] - num_d_biases[i]) / (np.linalg.norm(d_biases[i]) + np.linalg.norm(num_d_biases[i]))
             if relative_diff_biases > 1e-7:
-                print(f"Gradient Check failed for biases at layer {i + 1}, Difference - {relative_diff_biases}")
+                print(f"Gradient Check failed for Biases at Layer {i + 1}, Difference - {relative_diff_biases}")
             else:
-                print(f"Gradient Check passed for biases at layer {i + 1}, Difference - {relative_diff_biases}")
+                print(f"Gradient Check passed for Biases at Layer {i + 1}, Difference - {relative_diff_biases}")
 
 
