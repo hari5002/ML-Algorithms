@@ -1,0 +1,4 @@
+Degree: 1
+Learning Rate: 0.01
+0.935716
+1.536068
